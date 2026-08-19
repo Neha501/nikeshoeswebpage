@@ -155,18 +155,46 @@ function getTargetFrame(progress) {
 }
 
 function updateSectionContent(progress) {
-  const thresholds = [0, .18, .37, .56, .75, .91];
-  let chapterIndex = thresholds.length - 1;
-  thresholds.forEach((threshold, index) => { if (progress < threshold) chapterIndex = Math.max(0, index - 1); });
-  chapterIndex = Math.min(chapterIndex, chapters.length - 1);
+  let chapterIndex = 0;
+  if (progress >= 0.78) {
+    chapterIndex = 4;
+  } else if (progress >= 0.58) {
+    chapterIndex = 3;
+  } else if (progress >= 0.38) {
+    chapterIndex = 2;
+  } else if (progress >= 0.18) {
+    chapterIndex = 1;
+  } else {
+    chapterIndex = 0;
+  }
+
   chapters.forEach((chapter, index) => chapter.classList.toggle('is-active', index === chapterIndex));
-  chapterLinks.forEach((link) => link.classList.toggle('is-active', Number(link.dataset.chapter) === Math.min(chapterIndex, 3)));
+  
+  /* Automatically highlight links 01 to 04 with red text & underline as user scrolls */
+  chapterLinks.forEach((link) => {
+    const linkChapter = Number(link.dataset.chapter);
+    link.classList.toggle('is-active', linkChapter === chapterIndex);
+  });
+
   progressChapter.textContent = String(chapterIndex + 1).padStart(2, '0');
   progressPercent.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
   progressRule.style.width = `${progress * 100}%`;
   heroCopy.classList.toggle('is-away', progress > .08);
   scrollPrompt.classList.toggle('is-hidden', progress > .04);
 }
+
+/* Smooth click navigation for header chapter links */
+const chapterTargetProgress = [0.08, 0.27, 0.46, 0.65];
+chapterLinks.forEach((link) => {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    const targetIdx = Number(link.dataset.chapter);
+    const progress = chapterTargetProgress[targetIdx] ?? 0;
+    const scrollable = experience.offsetHeight - window.innerHeight;
+    const targetY = experience.offsetTop + progress * scrollable;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  });
+});
 
 function animate() {
   if (experienceStarted && frames.length) {
