@@ -39,14 +39,8 @@ function loadImage(src) {
   });
 }
 
-async function discoverFrames() {
-  const discovered = [];
-  for (let index = 1; index <= 999; index += 1) {
-    try { discovered.push(await loadImage(getFramePath(index))); }
-    catch (error) { break; }
-  }
-  return discovered;
-}
+const TOTAL_FRAMES = 300;
+const CONCURRENCY = 6;
 
 function sampleBackground(image) {
   const sample = document.createElement('canvas');
@@ -60,31 +54,63 @@ function sampleBackground(image) {
 
 function updateLoading(loaded, total) {
   const percent = total ? Math.round((loaded / total) * 100) : 0;
-  loadingNumber.textContent = `${String(percent).padStart(2, '0')}%`;
+  loadingNumber.textContent = `${percent}%`;
   loadingBar.style.width = `${percent}%`;
-  loadingDetail.textContent = `Preparing the film · ${loaded} / ${total || '—'} frames`;
 }
 
 async function preloadFrames() {
   try {
+    /* Pre-allocate array so frames land in order */
+    frames = new Array(TOTAL_FRAMES);
+    let loaded = 0;
+
+    /* Load first frame immediately to set up canvas */
     const first = await loadImage(getFramePath(1));
-    frames = [first];
+    frames[0] = first;
+    loaded = 1;
     sourceWidth = first.naturalWidth || 1920;
     sourceHeight = first.naturalHeight || 1080;
     sampleBackground(first);
-    updateLoading(1, 300);
+    updateLoading(loaded, TOTAL_FRAMES);
     resizeCanvas();
     drawFrame(0);
-    const discovered = await discoverFrames();
-    frames = discovered;
-    updateLoading(frames.length, frames.length);
+
+    /* Concurrent batch loader */
+    let nextIndex = 2; /* frame 1 already loaded */
+    async function worker() {
+      while (nextIndex <= TOTAL_FRAMES) {
+        const idx = nextIndex++;
+        try {
+          const img = await loadImage(getFramePath(idx));
+          frames[idx - 1] = img;
+        } catch (e) {
+          frames[idx - 1] = null;
+        }
+        loaded++;
+        updateLoading(loaded, TOTAL_FRAMES);
+      }
+    }
+
+    /* Spawn concurrent workers */
+    const workers = [];
+    for (let w = 0; w < CONCURRENCY; w++) workers.push(worker());
+    await Promise.all(workers);
+
+    /* Filter out any failed frames and compact */
+    frames = frames.filter(Boolean);
     if (!frames.length) throw new Error('No frames found');
+
     sourceWidth = frames[0].naturalWidth || sourceWidth;
     sourceHeight = frames[0].naturalHeight || sourceHeight;
+
+    /* Reveal the enter button & detail text with animation */
     enterButton.disabled = false;
+    enterButton.classList.add('is-revealed');
     loadingDetail.textContent = `${frames.length} frames ready · your film is loaded`;
+    loadingDetail.classList.add('is-visible');
   } catch (error) {
     loadingDetail.textContent = 'Frame sequence unavailable · check the /frames folder';
+    loadingDetail.classList.add('is-visible');
     loadingNumber.textContent = '—';
     loadingBar.style.background = '#d71920';
   }
