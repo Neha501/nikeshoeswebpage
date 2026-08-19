@@ -1,0 +1,663 @@
+/* ── Design Tokens ─────────────────────────────────── */
+:root {
+  --ink: #101012;
+  --paper: #ebe7df;
+  --muted: #a7a39c;
+  --line: rgba(235, 231, 223, 0.22);
+  --accent: #d71920;
+  --frame-bg: #101012;
+
+  /* Consistent spacing system */
+  --side-pad: clamp(28px, 5vw, 64px);
+  --nav-height: 74px;
+
+  /* Premium easing curves */
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ── Reset & Base ─────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--frame-bg);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(235, 231, 223, 0.18) transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--frame-bg);
+  color: var(--paper);
+  font-family: 'IBM Plex Sans', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+a,
+button {
+  color: inherit;
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* Custom scrollbar (Webkit) */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(235, 231, 223, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(235, 231, 223, 0.28);
+}
+
+/* ── Shared Utility Type ──────────────────────────── */
+.eyebrow,
+.chapter-number,
+.loading-kicker,
+.loading-detail,
+.nav-action,
+.chapter-nav,
+.scroll-prompt,
+.progress-marker,
+.site-footer,
+.colorway {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  font-size: 10px;
+  margin: 0 0 26px;
+  letter-spacing: 0.2em;
+}
+
+/* ── Loading Gate ─────────────────────────────────── */
+.loading-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #101012;
+  transition: opacity 0.9s var(--ease-smooth), visibility 0.9s var(--ease-smooth);
+}
+
+.loading-gate.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-inner {
+  width: min(460px, calc(100% - var(--side-pad) * 2));
+  text-align: left;
+}
+
+.loading-inner .eyebrow {
+  color: var(--paper);
+  margin-bottom: 70px;
+}
+
+.loading-kicker {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.loading-number {
+  color: var(--paper);
+  font: 500 clamp(64px, 10vw, 116px) / 0.9 'Bodoni Moda', serif;
+  letter-spacing: -0.06em;
+}
+
+.loading-track {
+  height: 1px;
+  margin: 32px 0 13px;
+  background: #39393b;
+}
+
+.loading-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--paper);
+  transition: width 0.3s var(--ease-smooth);
+}
+
+.loading-detail {
+  color: var(--muted);
+  font-size: 10px;
+  margin: 0;
+  letter-spacing: 0.08em;
+}
+
+/* ── Enter / Outline Buttons ──────────────────────── */
+.enter-button,
+.outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 34px;
+  padding: 16px 20px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--line);
+  font: 500 10px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.4s var(--ease-smooth),
+    color 0.4s var(--ease-smooth),
+    transform 0.25s var(--ease-out),
+    border-color 0.4s var(--ease-smooth),
+    box-shadow 0.4s var(--ease-smooth);
+}
+
+.enter-button {
+  width: 100%;
+  margin-top: 52px;
+}
+
+.enter-button:not(:disabled):hover,
+.enter-button:focus-visible {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+  box-shadow: 0 4px 24px rgba(235, 231, 223, 0.08);
+}
+
+.enter-button:disabled {
+  opacity: 0.35;
+  cursor: wait;
+}
+
+.enter-button:active,
+.outline-button:active {
+  transform: translateY(1px);
+}
+
+.outline-button:hover {
+  background: rgba(235, 231, 223, 0.06);
+  border-color: rgba(235, 231, 223, 0.38);
+}
+
+.loading-footer {
+  position: absolute;
+  bottom: 32px;
+  left: var(--side-pad);
+  color: #656568;
+  font: 10px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.15em;
+}
+
+/* ── Site Navigation ──────────────────────────────── */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--side-pad);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.5s var(--ease-smooth),
+    border-color 0.5s var(--ease-smooth),
+    backdrop-filter 0.5s var(--ease-smooth);
+}
+
+.site-nav.is-scrolled {
+  background: rgba(16, 16, 18, 0.82);
+  border-color: var(--line);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.wordmark,
+.nav-action {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.wordmark {
+  font-weight: 500;
+  transition: opacity 0.3s var(--ease-smooth);
+}
+
+.wordmark:hover {
+  opacity: 0.7;
+}
+
+.nav-action {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: opacity 0.3s var(--ease-smooth);
+}
+
+.nav-action:hover {
+  opacity: 0.7;
+}
+
+.nav-action span {
+  color: var(--accent);
+  font-size: 16px;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.nav-action:hover span {
+  transform: translate(2px, -2px);
+}
+
+.chapter-nav {
+  display: flex;
+  gap: 28px;
+  color: #85858a;
+  font-size: 9px;
+}
+
+.chapter-nav a {
+  position: relative;
+  transition: color 0.35s var(--ease-smooth);
+  padding-bottom: 2px;
+}
+
+.chapter-nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--paper);
+  transition: width 0.4s var(--ease-out);
+}
+
+.chapter-nav a:hover,
+.chapter-nav a.is-active {
+  color: var(--paper);
+}
+
+.chapter-nav a.is-active::after,
+.chapter-nav a:hover::after {
+  width: 100%;
+}
+
+/* ── Experience Stage ─────────────────────────────── */
+.experience {
+  height: 650vh;
+  position: relative;
+}
+
+.sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--frame-bg);
+}
+
+#sequenceCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+/* ── Hero Copy ────────────────────────────────────── */
+.hero-copy,
+.chapter-copy {
+  position: absolute;
+  z-index: 3;
+  left: var(--side-pad);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hero-copy {
+  transition:
+    opacity 0.7s var(--ease-smooth),
+    transform 0.7s var(--ease-out);
+}
+
+.hero-copy.is-away {
+  opacity: 0;
+  transform: translate(-24px, -50%);
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font: 500 clamp(68px, 9.2vw, 148px) / 0.82 'Bodoni Moda', serif;
+  letter-spacing: -0.075em;
+}
+
+.hero-subtitle {
+  margin: 28px 0 34px;
+  font: 500 clamp(15px, 1.5vw, 23px) 'IBM Plex Sans', sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.outline-button {
+  pointer-events: auto;
+  width: 168px;
+}
+
+/* ── Chapter Copy ─────────────────────────────────── */
+.chapter-copy {
+  left: auto;
+  right: var(--side-pad);
+  width: min(360px, 28vw);
+  min-height: 230px;
+}
+
+.chapter {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.75s var(--ease-smooth),
+    transform 0.75s var(--ease-out);
+  pointer-events: none;
+}
+
+.chapter.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chapter-number {
+  color: var(--accent);
+  font-size: 10px;
+  margin: 0 0 26px;
+}
+
+.chapter h2 {
+  margin: 0;
+  font: 500 clamp(25px, 3vw, 47px) / 1.06 'Bodoni Moda', serif;
+  letter-spacing: -0.055em;
+}
+
+.layer-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 22px;
+  margin-top: 30px;
+  color: var(--muted);
+  font: 10px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.14em;
+}
+
+.layer-list span {
+  transition: color 0.3s var(--ease-smooth);
+}
+
+.layer-list span::before {
+  content: '—';
+  color: var(--paper);
+  margin-right: 8px;
+}
+
+.layer-list span:hover {
+  color: var(--paper);
+}
+
+/* ── Final Chapter ────────────────────────────────── */
+.final-chapter {
+  text-align: right;
+}
+
+.final-chapter h2 {
+  font-size: clamp(42px, 6vw, 92px);
+}
+
+.colorway {
+  margin: 24px 0 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.concept-note {
+  margin: 72px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ── Scroll Prompt ────────────────────────────────── */
+.scroll-prompt {
+  position: absolute;
+  bottom: 36px;
+  left: var(--side-pad);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 9px;
+  transition: opacity 0.6s var(--ease-smooth);
+}
+
+.scroll-prompt.is-hidden {
+  opacity: 0;
+}
+
+.scroll-line {
+  display: block;
+  width: 38px;
+  height: 1px;
+  background: var(--paper);
+  animation: scrollPulse 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ── Progress Marker ──────────────────────────────── */
+.progress-marker {
+  position: absolute;
+  right: var(--side-pad);
+  bottom: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.progress-marker > span:first-child {
+  color: var(--paper);
+}
+
+.progress-rule {
+  width: 70px;
+  height: 1px;
+  background: rgba(235, 231, 223, 0.24);
+}
+
+.progress-rule i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s var(--ease-smooth);
+}
+
+.progress-percent {
+  min-width: 34px;
+  text-align: right;
+}
+
+/* ── Footer ───────────────────────────────────────── */
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 28px var(--side-pad);
+  color: #777277;
+  font-size: 9px;
+  border-top: 1px solid #29282c;
+}
+
+/* ── Focus ────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+}
+
+/* ── Tablet ───────────────────────────────────────── */
+@media (max-width: 900px) {
+  .chapter-nav {
+    display: none;
+  }
+  .chapter-copy {
+    right: var(--side-pad);
+    width: min(300px, 34vw);
+  }
+}
+
+/* ── Mobile ───────────────────────────────────────── */
+@media (max-width: 600px) {
+  :root {
+    --side-pad: 24px;
+    --nav-height: 62px;
+  }
+
+  .site-nav {
+    height: var(--nav-height);
+  }
+
+  .nav-action {
+    font-size: 9px;
+  }
+
+  .experience {
+    height: 760vh;
+  }
+
+  .sticky-stage {
+    min-height: 560px;
+  }
+
+  .hero-copy,
+  .chapter-copy {
+    left: var(--side-pad);
+    right: var(--side-pad);
+    width: auto;
+    top: auto;
+    bottom: 115px;
+    transform: none;
+  }
+
+  .hero-copy.is-away {
+    transform: translateY(12px);
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(64px, 20vw, 100px);
+  }
+
+  .hero-subtitle {
+    margin: 18px 0 22px;
+  }
+
+  .chapter-copy {
+    min-height: 190px;
+  }
+
+  .chapter h2 {
+    max-width: 270px;
+    font-size: 32px;
+  }
+
+  .final-chapter {
+    text-align: left;
+  }
+
+  .final-chapter h2 {
+    font-size: 58px;
+  }
+
+  .concept-note {
+    margin-top: 34px;
+    max-width: 245px;
+  }
+
+  .scroll-prompt {
+    bottom: 28px;
+  }
+
+  .progress-marker {
+    bottom: 28px;
+  }
+
+  .progress-rule {
+    width: 34px;
+  }
+
+  .site-footer {
+    gap: 20px;
+    flex-direction: column;
+    font-size: 8px;
+  }
+
+  .loading-footer {
+    left: var(--side-pad);
+    bottom: 24px;
+  }
+}
+
+/* ── Reduced Motion ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

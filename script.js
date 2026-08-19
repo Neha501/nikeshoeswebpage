@@ -1,0 +1,175 @@
+const canvas = document.getElementById('sequenceCanvas');
+const context = canvas.getContext('2d', { alpha: false });
+const experience = document.getElementById('experience');
+const gate = document.getElementById('loadingGate');
+const enterButton = document.getElementById('enterButton');
+const loadingNumber = document.getElementById('loadingNumber');
+const loadingBar = document.getElementById('loadingBar');
+const loadingDetail = document.getElementById('loadingDetail');
+const progressChapter = document.getElementById('progressChapter');
+const progressPercent = document.getElementById('progressPercent');
+const progressRule = document.getElementById('progressRule');
+const nav = document.getElementById('siteNav');
+const heroCopy = document.getElementById('heroCopy');
+const scrollPrompt = document.getElementById('scrollPrompt');
+const chapters = [...document.querySelectorAll('[data-chapter-content]')];
+const chapterLinks = [...document.querySelectorAll('[data-chapter]')];
+
+let frames = [];
+let currentFrame = 0;
+let targetFrame = 0;
+let displayedFrame = -1;
+let sourceWidth = 1920;
+let sourceHeight = 1080;
+let frameBackground = '#101012';
+let experienceStarted = false;
+let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function getFramePath(index, extension = 'jpg') {
+  return `frames/ezgif-frame-${String(index).padStart(3, '0')}.${extension}`;
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+async function discoverFrames() {
+  const discovered = [];
+  for (let index = 1; index <= 999; index += 1) {
+    try { discovered.push(await loadImage(getFramePath(index))); }
+    catch (error) { break; }
+  }
+  return discovered;
+}
+
+function sampleBackground(image) {
+  const sample = document.createElement('canvas');
+  sample.width = 2; sample.height = 2;
+  const sampleContext = sample.getContext('2d');
+  sampleContext.drawImage(image, 0, 0, 2, 2);
+  const [red, green, blue] = sampleContext.getImageData(0, 0, 1, 1).data;
+  frameBackground = `rgb(${red}, ${green}, ${blue})`;
+  document.documentElement.style.setProperty('--frame-bg', frameBackground);
+}
+
+function updateLoading(loaded, total) {
+  const percent = total ? Math.round((loaded / total) * 100) : 0;
+  loadingNumber.textContent = `${String(percent).padStart(2, '0')}%`;
+  loadingBar.style.width = `${percent}%`;
+  loadingDetail.textContent = `Preparing the film · ${loaded} / ${total || '—'} frames`;
+}
+
+async function preloadFrames() {
+  try {
+    const first = await loadImage(getFramePath(1));
+    frames = [first];
+    sourceWidth = first.naturalWidth || 1920;
+    sourceHeight = first.naturalHeight || 1080;
+    sampleBackground(first);
+    updateLoading(1, 300);
+    resizeCanvas();
+    drawFrame(0);
+    const discovered = await discoverFrames();
+    frames = discovered;
+    updateLoading(frames.length, frames.length);
+    if (!frames.length) throw new Error('No frames found');
+    sourceWidth = frames[0].naturalWidth || sourceWidth;
+    sourceHeight = frames[0].naturalHeight || sourceHeight;
+    enterButton.disabled = false;
+    loadingDetail.textContent = `${frames.length} frames ready · your film is loaded`;
+  } catch (error) {
+    loadingDetail.textContent = 'Frame sequence unavailable · check the /frames folder';
+    loadingNumber.textContent = '—';
+    loadingBar.style.background = '#d71920';
+  }
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = `${window.innerWidth}px`;
+  canvas.style.height = `${window.innerHeight}px`;
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  context.fillStyle = frameBackground;
+  context.fillRect(0, 0, window.innerWidth, window.innerHeight);
+  if (frames.length) drawFrame(displayedFrame < 0 ? 0 : displayedFrame);
+}
+
+function drawFrame(index) {
+  const image = frames[index];
+  if (!image) return;
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const scale = Math.min(viewportWidth / sourceWidth, viewportHeight / sourceHeight);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+  const x = (viewportWidth - width) / 2;
+  const y = (viewportHeight - height) / 2;
+  context.fillStyle = frameBackground;
+  context.fillRect(0, 0, viewportWidth, viewportHeight);
+  context.drawImage(image, x, y, width, height);
+  displayedFrame = index;
+}
+
+function getScrollProgress() {
+  const bounds = experience.getBoundingClientRect();
+  const scrollable = experience.offsetHeight - window.innerHeight;
+  return Math.max(0, Math.min(1, -bounds.top / scrollable));
+}
+
+function getTargetFrame(progress) {
+  return progress * Math.max(0, frames.length - 1);
+}
+
+function updateSectionContent(progress) {
+  const thresholds = [0, .18, .37, .56, .75, .91];
+  let chapterIndex = thresholds.length - 1;
+  thresholds.forEach((threshold, index) => { if (progress < threshold) chapterIndex = Math.max(0, index - 1); });
+  chapterIndex = Math.min(chapterIndex, chapters.length - 1);
+  chapters.forEach((chapter, index) => chapter.classList.toggle('is-active', index === chapterIndex));
+  chapterLinks.forEach((link) => link.classList.toggle('is-active', Number(link.dataset.chapter) === Math.min(chapterIndex, 3)));
+  progressChapter.textContent = String(chapterIndex + 1).padStart(2, '0');
+  progressPercent.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+  progressRule.style.width = `${progress * 100}%`;
+  heroCopy.classList.toggle('is-away', progress > .08);
+  scrollPrompt.classList.toggle('is-hidden', progress > .04);
+}
+
+function animate() {
+  if (experienceStarted && frames.length) {
+    const nextFrame = reducedMotion ? targetFrame : currentFrame + (targetFrame - currentFrame) * .09;
+    currentFrame = nextFrame;
+    const integerFrame = Math.round(currentFrame);
+    if (integerFrame !== displayedFrame) drawFrame(integerFrame);
+  }
+  requestAnimationFrame(animate);
+}
+
+function handleScroll() {
+  const progress = getScrollProgress();
+  targetFrame = getTargetFrame(progress);
+  if (reducedMotion) currentFrame = targetFrame;
+  nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  updateSectionContent(progress);
+}
+
+enterButton.addEventListener('click', () => {
+  if (enterButton.disabled) return;
+  experienceStarted = true;
+  gate.classList.add('is-hidden');
+  document.body.classList.add('is-ready');
+});
+window.addEventListener('scroll', handleScroll, { passive: true });
+window.addEventListener('resize', resizeCanvas);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) handleScroll(); });
+handleScroll();
+preloadFrames();
+animate();
+

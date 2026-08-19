@@ -1,0 +1,121 @@
+{
+  "project": "Nike Air Max 1 — The Air Beneath",
+  "context": "Marketing landing page / cinematic product storytelling",
+  "theme": "Light editorial canvas with sampled frame backgrounds; use a dark warm-ink navigation surface for contrast. Do not use gradients as a primary visual device.",
+  "audience": "Design-conscious sneaker audience, Nike enthusiasts, and mobile-first visitors who want a memorable product moment rather than a shopping catalog.",
+  "success_actions": [
+    "User clicks ENTER EXPERIENCE after the frame sequence finishes preloading",
+    "User scrolls through all six chapters without losing the product focus",
+    "User reaches and holds on the final product frame",
+    "User can jump to chapters through visible desktop navigation and accessible mobile controls"
+  ],
+  "emotional_arc": [
+    {"chapter":"SEE","feeling":"curiosity", "copy":"A shape you recognize before you name it."},
+    {"chapter":"APPROACH","feeling":"anticipation", "copy":"Move closer. The details start speaking."},
+    {"chapter":"AIR","feeling":"revelation", "copy":"A visible idea of lightness, made physical."},
+    {"chapter":"EXPLODE","feeling":"awe", "copy":"Every layer has a reason to be there."},
+    {"chapter":"REASSEMBLE","feeling":"confidence", "copy":"Performance returns to its silhouette."},
+    {"chapter":"FINAL PRODUCT","feeling":"desire and calm", "copy":"Air Max 1. The original visible air."}
+  ],
+  "references": [
+    {"name":"Cinematic Device Scroll Stage", "url":"https://lab.daembrace.com/experiment/cinematic-device-scroll-stage/", "descriptor":"Pinned product stage with editorial chapters passing beside a fixed visual; use the pattern but replace device UI with the supplied canvas frames."},
+    {"name":"Shorthand scrollytelling examples", "url":"https://shorthand.com/the-craft/scrollytelling-examples/index.html", "descriptor":"Scroll activated narrative beats and concise copy; supports a chapter-based editorial rhythm rather than feature-card overload."},
+    {"name":"Canvas frame animation performance notes", "url":"https://www.viktorlovgren.com/blog/scroll-driven-frame-animation/", "descriptor":"Scroll computes target frame while requestAnimationFrame performs rendering; preload, decode, nearest-available fallback, and DPR capping are essential."},
+    {"name":"Land-book landing page patterns", "url":"https://land-book.com/design/landing-page", "descriptor":"Full-viewport storytelling and sticky visual anchors; use as structural inspiration only, not as a visual imitation."}
+  ],
+  "typography": {
+    "headline": "Bodoni Moda, serif, font-weight 500/600; use for chapter titles and the final product statement.",
+    "body": "IBM Plex Sans, font-weight 400/500; use for navigation, loading status, captions, and supporting copy.",
+    "utility": "IBM Plex Mono, font-weight 500; use for frame count, progress percentage, and tiny overlines.",
+    "rules": ["H1 max text-6xl; H2 max text-4xl.", "Headings use tracking-tight and leading-none.", "Overlines are uppercase, text-xs, tracking-[0.2em].", "Never use Inter, Roboto, or generic system sans for headings.", "Keep chapter copy left-aligned except the final centered lockup if optical balance requires it."]
+  },
+  "colors": {
+    "archetype": "Luxury with Swiss editorial restraint",
+    "ink": "#17191A",
+    "warm_white": "#F4F1EA",
+    "paper": "#E7E1D7",
+    "muted_ink": "#5E625F",
+    "signal_red": "#D71920",
+    "air_blue": "#8EB8C8",
+    "line": "#C9C4BA",
+    "canvas_strategy": "After each decoded frame, sample a small downscaled region or representative corner and set the stage background to that exact sampled color. Interpolate background color only between adjacent samples; never impose a gradient over the product frame.",
+    "contrast": "Use ink on warm_white/paper and warm_white on ink. Signal red is an accent for progress and active chapter only; verify text contrast before using red as a text color. Never use pure #000000 or #808080."
+  },
+  "visual_enhancers": {
+    "grain": "Add a very subtle fixed SVG/CSS noise texture at opacity 0.035, pointer-events:none, aria-hidden=true. Keep the supplied product frame fully legible.",
+    "depth": "Use layered z-index: frame canvas, low-opacity grain, editorial copy, fixed navigation, loading gate. Avoid glass over the product; navigation may use solid warm_white/92 with backdrop-blur-xl and a 1px line.",
+    "progress": "A 1px vertical or horizontal signal-red rule with a warm-white track and numeric percentage. Keep minimal and outside the product focal area.",
+    "no_fakes": "No fake prices, reviews, add-to-cart actions, related products, or invented ecommerce claims. Include a small conceptual product experience note in the final chapter."
+  },
+  "component_name": "AirMaxSequenceExperience",
+  "component_path": "index.html + styles.css + script.js (standalone; no React dependency)",
+  "files": {
+    "index.html": "Semantic header, loading gate, fixed nav, main sticky story stage, six chapter sections, canvas, progress indicator, noscript fallback.",
+    "styles.css": "Responsive layout, canvas containment, typography, grain, solid header surface, reduced-motion rules, focus states, custom scrollbar.",
+    "script.js": "Frame discovery, preload/decode, loading progress, click-to-enter gate, scroll-to-target mapping, interpolation loop, canvas object-fit contain rendering, sampled background, chapter sync, reduced-motion behavior."
+  },
+  "frames": {
+    "source": "User-uploaded ZIP; extract its JPEGs into /frames/ before running Live Server.",
+    "naming": "Support arbitrary JPEG names by discovering frames from a manifest if present, otherwise sort /frames/*.jpg and /frames/*.jpeg with natural numeric sort.",
+    "important_status": "The workspace currently contains no uploaded ZIP or frames directory, so extraction and visual verification remain pending. Do not invent frame URLs.",
+    "rendering": "Canvas internal dimensions follow the source aspect ratio, preferably 16:9. Use contain math with letterbox fill sampled from the current frame background; never stretch the sneaker.",
+    "loading": "Preload first frame immediately, then all frames in bounded batches. Use image.decode where available. Show loaded/total and a progress bar. ENTER EXPERIENCE is disabled until complete, then waits for an explicit click.",
+    "fallback": "If the desired frame is unavailable, render the nearest decoded frame. Keep the first decoded frame visible during preload."
+  },
+  "grids": {
+    "desktop": "12-column asymmetric editorial grid; sticky canvas spans 8 columns, chapter copy spans 3 columns, leave one breathing column. Do not use equal card tiles.",
+    "tablet": "8-column grid; canvas spans 5, copy spans 3.",
+    "mobile": "Single column; canvas remains sticky within the experience region, copy is placed below/over the lower safe area with generous p-6/p-8. Images max-height:80vh.",
+    "direct_children_rule": "Any CSS grid item must be a direct child of its grid container; do not wrap animated grid children."
+  },
+  "layouts": {
+    "header": "Fixed or sticky, z-index 50, solid warm_white/92 background with backdrop-blur-xl, bottom border. Logo left, 6 chapter links visible at >=1024px, compact menu button on mobile.",
+    "loading_gate": "Full viewport solid ink surface with small overline, progress, frame count, and ENTER EXPERIENCE button. Gate fades only after click; keyboard Enter/Space must activate it.",
+    "hero_and_story": "A tall story region (about 600vh desktop, calibrated to frame count) contains a sticky 100svh stage. Canvas centered optically but copy is asymmetrically anchored left or right by chapter. Keep chapter copy short.",
+    "final": "Hold final frame for the final chapter and a little extra scroll distance. Show conceptual note: ‘A product study in visible air — not a storefront.’"
+  },
+  "motion": {
+    "scroll_model": "Passive scroll listener computes normalized story progress and targetFrame only. A requestAnimationFrame loop interpolates currentFrame toward targetFrame using current += (target-current)*0.12, then draws only when integer frame changes.",
+    "chapter_sync": "Derive active chapter from progress thresholds [0,.16,.33,.50,.67,.84,1]. Update aria-current and active visual state without relying on motion alone.",
+    "micro_interactions": "Buttons and links use explicit transitions for color, background-color, opacity, and transform; hover/focus states must increase contrast. Click buttons use a brief translateY(1px) press state.",
+    "reduced_motion": "For prefers-reduced-motion: reduce, disable interpolation and decorative grain movement; map scroll directly to a coarse frame, keep navigation and content visible, and avoid auto entrance transitions.",
+    "performance": "Cap DPR at 2, resize canvas with ResizeObserver, use passive scroll, avoid drawImage inside scroll handler, cancel animation loop when hidden via visibilitychange, and use requestIdleCallback for noncritical decoding when available."
+  },
+  "accessibility": {
+    "semantics": "Use header/nav/main/section/footer, one h1, ordered chapter headings, and a meaningful canvas aria-label plus adjacent text alternative.",
+    "testids": ["experience-loading-gate", "experience-loading-progress", "experience-enter-button", "experience-canvas", "experience-scroll-progress", "experience-chapter-link", "experience-current-chapter", "experience-concept-note"],
+    "focus": "Visible 2px warm-white or signal-red focus ring with sufficient offset; never remove outline without replacement.",
+    "keyboard": "Enter/Space activates ENTER EXPERIENCE; chapter links are normal anchors; mobile menu is a button with aria-expanded and an accessible list.",
+    "motion_and_color": "Reduced motion is honored. Active chapter is communicated by text/aria-current as well as color. Canvas must have a text alternative.",
+    "contrast": "Meet WCAG AA minimums: 4.5:1 normal text, 3:1 large text and controls. Do not put copy over busy sneaker areas without a solid scrim."
+  },
+  "media": {
+    "image_urls": [],
+    "image_policy": "Do not use external stock imagery, placeholder URLs, or newly generated product visuals. The only visual asset is the supplied JPEG frame sequence.",
+    "aspect_ratio": "16:9 source; preserve aspect ratio with contain rendering at all breakpoints.",
+    "mobile": "Canvas and any frame imagery must not exceed 80vh on mobile."
+  },
+  "3d_libraries": {
+    "use": false,
+    "reason": "The product animation already exists as an image sequence. Do not use Three.js, React Three Fiber, Spline, video generation, or any new 3D model.",
+    "allowed": "Native Canvas 2D, Image, requestAnimationFrame, ResizeObserver, IntersectionObserver, and browser APIs only."
+  },
+  "general_ui_ux_design_guidelines": [
+    "Use generous spacing: p-6/p-8 minimum inside bordered surfaces; sections use py-20 or more.",
+    "Never use complete transparent backgrounds behind content; use solid or sufficiently opaque surfaces.",
+    "Avoid centered generic layouts, uniform cards, full-screen gradients, and template-like SaaS styling.",
+    "Use layered z-index depth, crisp 1px borders, warm tinted neutrals, and restrained red as the only action accent.",
+    "Every interactive and key informational element needs a stable kebab-case data-testid.",
+    "Customize scrollbar without a gutter; preserve keyboard scrolling and native anchor behavior.",
+    "Do not use emoji as icons. Use text, CSS rules, or inline minimal SVG if an icon is genuinely required.",
+    "Production quality means no console errors, no broken asset requests after frame extraction, no layout shift after preload, and graceful failure messaging if frames are absent."
+  ],
+  "instructions_to_main_agent": [
+    "Implement only index.html, styles.css, script.js, and frames/ for the standalone Live Server deliverable; do not depend on the React scaffold.",
+    "First extract the user ZIP JPEGs into /frames/. Since no ZIP is currently present in /app, surface a clear missing-assets state rather than placeholders.",
+    "Verify at 390, 768, 1440, and 1920 widths. Test scroll mapping, final-frame hold, loading gate click, keyboard activation, resize, and prefers-reduced-motion.",
+    "The experience is conceptual product storytelling, not ecommerce. Keep the copy minimal and synchronized to SEE → APPROACH → AIR → EXPLODE → REASSEMBLE → FINAL PRODUCT.",
+    "Do not generate a new 3D model, recreate the sneaker, or generate new animation frames."
+  ]
+}
+

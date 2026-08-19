@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101012" />
+    <title>Air Max 1 — See the Air</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="loading-gate" id="loadingGate" data-testid="experience-loading-gate" aria-live="polite">
+      <div class="loading-inner">
+        <p class="eyebrow">AIR MAX 1</p>
+        <p class="loading-kicker">LOADING EXPERIENCE</p>
+        <div class="loading-number" id="loadingNumber" data-testid="experience-loading-progress">00%</div>
+        <div class="loading-track"><span id="loadingBar"></span></div>
+        <p class="loading-detail" id="loadingDetail">Preparing the film · 0 / 300 frames</p>
+        <button class="enter-button" id="enterButton" data-testid="experience-enter-button" disabled>
+          <span>ENTER EXPERIENCE</span><span aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <p class="loading-footer">A PRODUCT STUDY IN VISIBLE AIR</p>
+    </div>
+
+    <header class="site-nav" id="siteNav">
+      <a class="wordmark" href="#experience" data-testid="experience-brand-link">AIR MAX 1</a>
+      <nav class="chapter-nav" aria-label="Experience chapters">
+        <a href="#chapter-1" data-chapter="0" data-testid="experience-chapter-link">01 / ICON</a>
+        <a href="#chapter-2" data-chapter="1" data-testid="experience-chapter-link">02 / AIR</a>
+        <a href="#chapter-3" data-chapter="2" data-testid="experience-chapter-link">03 / LAYERS</a>
+        <a href="#chapter-4" data-chapter="3" data-testid="experience-chapter-link">04 / ICON</a>
+      </nav>
+      <a class="nav-action" href="#experience" data-testid="experience-nav-action">EXPERIENCE <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="experience" class="experience" data-testid="experience-main">
+      <div class="sticky-stage">
+        <canvas id="sequenceCanvas" data-testid="experience-canvas" aria-label="Cinematic Air Max 1 product animation. Scroll to move through the product film."></canvas>
+        <div class="grain" aria-hidden="true"></div>
+        <div class="hero-copy" id="heroCopy">
+          <p class="eyebrow">A CINEMATIC EXPLORATION OF AN ICON</p>
+          <h1>AIR<br />MAX 1</h1>
+          <p class="hero-subtitle">SEE THE AIR.</p>
+          <a href="#chapter-1" class="outline-button" data-testid="experience-explore-button">EXPLORE <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="chapter-copy" id="chapterCopy" aria-live="polite">
+          <article class="chapter is-active" data-chapter-content="0" id="chapter-1">
+            <p class="chapter-number">01 — THE ICON</p>
+            <h2>A silhouette that changed the way Air could be seen.</h2>
+          </article>
+          <article class="chapter" data-chapter-content="1" id="chapter-2">
+            <p class="chapter-number">02 — SEE THE AIR</p>
+            <h2>The detail that became the icon.</h2>
+          </article>
+          <article class="chapter layers" data-chapter-content="2" id="chapter-3">
+            <p class="chapter-number">03 — BUILT IN LAYERS</p>
+            <h2>Every layer has a reason to be there.</h2>
+            <div class="layer-list"><span>UPPER</span><span>MIDSOLE</span><span>AIR</span><span>OUTSOLE</span></div>
+          </article>
+          <article class="chapter" data-chapter-content="3" id="chapter-4">
+            <p class="chapter-number">04 — ONE ICON</p>
+            <h2>Performance returns to its silhouette.</h2>
+          </article>
+          <article class="chapter final-chapter" data-chapter-content="4">
+            <p class="chapter-number">AIR MAX 1</p>
+            <h2>SEE THE AIR.</h2>
+            <p class="colorway">BLACK / SAIL / GUM</p>
+            <p class="concept-note" data-testid="experience-concept-note">A product study in visible air — not a storefront.</p>
+          </article>
+        </div>
+        <div class="scroll-prompt" id="scrollPrompt"><span class="scroll-line"></span><span>SCROLL TO EXPLORE</span></div>
+        <div class="progress-marker" data-testid="experience-scroll-progress"><span id="progressChapter">01</span><span class="progress-rule"><i id="progressRule"></i></span><span>05</span><span class="progress-percent" id="progressPercent">00%</span></div>
+      </div>
+    </main>
+    <footer class="site-footer"><span>NIKE AIR MAX 1</span><span>CONCEPTUAL PRODUCT EXPERIENCE · 2025</span></footer>
+    <script src="script.js"></script>
+  </body>
+</html>
+
