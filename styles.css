@@ -375,8 +375,7 @@ button {
 }
 
 /* ── Hero Copy ────────────────────────────────────── */
-.hero-copy,
-.chapter-copy {
+.hero-copy {
   position: absolute;
   z-index: 3;
   left: var(--side-pad);
@@ -393,7 +392,41 @@ button {
 
 .hero-copy.is-away {
   opacity: 0;
-  transform: translate(-24px, -50%);
+  transform: translate(-30px, -50%);
+}
+
+.hero-tag {
+  position: absolute;
+  z-index: 3;
+  right: var(--side-pad);
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: right;
+  pointer-events: none;
+  transition:
+    opacity 0.7s var(--ease-smooth),
+    transform 0.7s var(--ease-out);
+}
+
+.hero-tag.is-away {
+  opacity: 0;
+  transform: translate(30px, -50%);
+}
+
+.hero-tag-heading {
+  margin: 12px 0 16px;
+  font: 500 clamp(42px, 5.2vw, 84px) / 0.88 'Bodoni Moda', serif;
+  letter-spacing: -0.06em;
+  color: var(--paper);
+  text-transform: uppercase;
+}
+
+.hero-tag-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  margin-top: 12px;
 }
 
 .hero-copy h1 {
@@ -415,38 +448,65 @@ button {
 
 /* ── Chapter Copy ─────────────────────────────────── */
 .chapter-copy {
-  left: auto;
-  right: var(--side-pad);
-  width: min(360px, 28vw);
-  min-height: 230px;
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
 }
 
 .chapter {
   position: absolute;
-  inset: 0;
+  top: 50%;
   opacity: 0;
-  transform: translateY(20px);
   transition:
     opacity 0.75s var(--ease-smooth),
     transform 0.75s var(--ease-out);
   pointer-events: none;
 }
 
-.chapter.is-active {
+.chapter.left-aligned {
+  left: var(--side-pad);
+  right: auto;
+  width: min(340px, 26vw);
+  transform: translate(-30px, -50%);
+}
+
+.chapter.left-aligned.is-active {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.chapter.right-aligned {
+  right: var(--side-pad);
+  left: auto;
+  width: min(360px, 28vw);
+  transform: translate(30px, -50%);
+}
+
+.chapter.right-aligned.is-active {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
 }
 
 .chapter-number {
   color: var(--accent);
   font-size: 10px;
-  margin: 0 0 26px;
+  margin: 0 0 16px;
 }
 
 .chapter h2 {
   margin: 0;
-  font: 500 clamp(25px, 3vw, 47px) / 1.06 'Bodoni Moda', serif;
-  letter-spacing: -0.055em;
+  font: 400 clamp(30px, 3.4vw, 52px) / 1.06 'Bodoni Moda', serif;
+  letter-spacing: -0.035em;
+  color: var(--paper);
+}
+
+.chapter-subtext {
+  margin-top: 14px;
+  color: var(--muted);
+  font: 400 14px/1.5 'IBM Plex Sans', sans-serif;
 }
 
 .layer-list {
@@ -581,16 +641,16 @@ button {
   .chapter-nav {
     display: none;
   }
-  .chapter-copy {
-    right: var(--side-pad);
-    width: min(300px, 34vw);
+  .chapter.left-aligned,
+  .chapter.right-aligned {
+    width: min(340px, 45vw);
   }
 }
 
 /* ── Mobile ───────────────────────────────────────── */
 @media (max-width: 600px) {
   :root {
-    --side-pad: 24px;
+    --side-pad: 20px;
     --nav-height: 62px;
   }
 
@@ -610,14 +670,20 @@ button {
     min-height: 560px;
   }
 
-  .hero-copy,
-  .chapter-copy {
+  .hero-copy {
     left: var(--side-pad);
     right: var(--side-pad);
     width: auto;
     top: auto;
     bottom: 115px;
     transform: none;
+  }
+
+  .chapter.left-aligned,
+  .chapter.right-aligned {
+    width: calc(100% - 40px);
+    top: auto;
+    bottom: 100px;
   }
 
   .hero-copy.is-away {

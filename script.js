@@ -11,6 +11,7 @@ const progressPercent = document.getElementById('progressPercent');
 const progressRule = document.getElementById('progressRule');
 const nav = document.getElementById('siteNav');
 const heroCopy = document.getElementById('heroCopy');
+const heroTag = document.getElementById('heroTag');
 const scrollPrompt = document.getElementById('scrollPrompt');
 const chapters = [...document.querySelectorAll('[data-chapter-content]')];
 const chapterLinks = [...document.querySelectorAll('[data-chapter]')];
@@ -155,32 +156,37 @@ function getTargetFrame(progress) {
 }
 
 function updateSectionContent(progress) {
-  let chapterIndex = 0;
-  if (progress >= 0.78) {
+  const isHero = progress <= 0.06;
+  heroCopy.classList.toggle('is-away', !isHero);
+  if (heroTag) heroTag.classList.toggle('is-away', !isHero);
+  scrollPrompt.classList.toggle('is-hidden', progress > 0.04);
+
+  let chapterIndex = -1;
+  if (progress > 0.86) {
     chapterIndex = 4;
-  } else if (progress >= 0.58) {
+  } else if (progress > 0.66) {
     chapterIndex = 3;
-  } else if (progress >= 0.38) {
+  } else if (progress > 0.44) {
     chapterIndex = 2;
-  } else if (progress >= 0.18) {
+  } else if (progress > 0.20) {
     chapterIndex = 1;
-  } else {
+  } else if (progress > 0.06) {
     chapterIndex = 0;
+  } else {
+    chapterIndex = -1;
   }
 
   chapters.forEach((chapter, index) => chapter.classList.toggle('is-active', index === chapterIndex));
   
-  /* Automatically highlight links 01 to 04 with red text & underline as user scrolls */
   chapterLinks.forEach((link) => {
     const linkChapter = Number(link.dataset.chapter);
     link.classList.toggle('is-active', linkChapter === chapterIndex);
   });
 
-  progressChapter.textContent = String(chapterIndex + 1).padStart(2, '0');
+  const displayChap = chapterIndex < 0 ? 1 : chapterIndex + 1;
+  progressChapter.textContent = String(displayChap).padStart(2, '0');
   progressPercent.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
   progressRule.style.width = `${progress * 100}%`;
-  heroCopy.classList.toggle('is-away', progress > .08);
-  scrollPrompt.classList.toggle('is-hidden', progress > .04);
 }
 
 /* Smooth click navigation for header chapter links */
